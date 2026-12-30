@@ -1,0 +1,718 @@
+{
+  "info": {
+    "name": "Member 1 | Customer and vehicle",
+    "description": "Run in order on localhost with no external variables. Includes setup and expected error responses. Writes fictional test records.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01  Register a customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/customers",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "customers"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Asha Rao\",\n    \"phone\": \"+919876543210\",\n    \"email\": \"asha.{{runId}}@example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const run = Date.now().toString();",
+              "pm.collectionVariables.set('runId', run);",
+              "pm.collectionVariables.set('plate', run);",
+              "pm.collectionVariables.set('serviceDate', new Date().toISOString().slice(0, 10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(true);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).to.have.property('data');",
+              "});",
+              "pm.test('Check returned data', () => {",
+              "pm.expect(result.data.customerId).to.match(/^C[0-9]{3,}$/);",
+              "pm.collectionVariables.set('customerId', result.data.customerId);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02  Find the customer",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/customers/{{customerId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "customers", "{{customerId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(true);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).to.have.property('data');",
+              "});",
+              "pm.test('Check returned data', () => {",
+              "pm.expect(result.data.customerId).to.equal(pm.variables.get('customerId'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03  Register their vehicle",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "vehicles"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"customerId\": \"{{customerId}}\",\n    \"registrationNumber\": \" kl07ab{{plate}} \",\n    \"model\": \"Honda City\",\n    \"fuelType\": \"Petrol\",\n    \"odometer\": 25000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(true);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).to.have.property('data');",
+              "});",
+              "pm.test('Check returned data', () => {",
+              "pm.expect(result.data.vehicleId).to.match(/^V[0-9]{3,}$/);",
+              "pm.expect(result.data.registrationNumber).to.equal('KL07AB' + pm.variables.get('plate'));",
+              "pm.collectionVariables.set('vehicleId', result.data.vehicleId);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04  List their vehicles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles/customer/{{customerId}}",
+          "host": ["{{baseUrl}}"],
+          "path": [
+            "api",
+            "vehicles",
+            "customer",
+            "{{customerId}}"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(true);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).to.have.property('data');",
+              "});",
+              "pm.test('Check returned data', () => {",
+              "pm.expect(result.data.map(v => v.vehicleId)).to.include(pm.variables.get('vehicleId'));",
+              "pm.expect(result.data.every(v => v.customerId === pm.variables.get('customerId'))).to.equal(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05  List all vehicles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "vehicles"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(true);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).to.have.property('data');",
+              "});",
+              "pm.test('Check returned data', () => {",
+              "pm.expect(result.data.map(v => v.vehicleId)).to.include(pm.variables.get('vehicleId'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06  Find one vehicle",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles/{{vehicleId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "vehicles", "{{vehicleId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(true);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).to.have.property('data');",
+              "});",
+              "pm.test('Check returned data', () => {",
+              "pm.expect(result.data.vehicleId).to.equal(pm.variables.get('vehicleId'));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07  Increase the odometer",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles/{{vehicleId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "vehicles", "{{vehicleId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"odometer\": 25100\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(true);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).to.have.property('data');",
+              "});",
+              "pm.test('Check returned data', () => {",
+              "pm.expect(result.data.odometer).to.equal(25100);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08  Reject a lower reading",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles/{{vehicleId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "vehicles", "{{vehicleId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"odometer\": 24999\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(false);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).not.to.have.property('data');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09  Reject a changed owner",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles/{{vehicleId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "vehicles", "{{vehicleId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"customerId\": \"C999\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(false);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).not.to.have.property('data');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10  Reject a duplicate email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/customers",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "customers"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Asha Rao\",\n    \"phone\": \"+919876543210\",\n    \"email\": \" ASHA.{{runId}}@example.com \"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(false);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).not.to.have.property('data');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11  Reject a duplicate plate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "vehicles"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"customerId\": \"{{customerId}}\",\n    \"registrationNumber\": \"KL07AB{{plate}}\",\n    \"model\": \"Honda City\",\n    \"fuelType\": \"Petrol\",\n    \"odometer\": 25000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(false);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).not.to.have.property('data');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12  Reject an unknown owner",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "vehicles"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"customerId\": \"C-MISSING\",\n    \"registrationNumber\": \"TEST{{plate}}\",\n    \"model\": \"Honda City\",\n    \"fuelType\": \"Petrol\",\n    \"odometer\": 25000\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(false);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).not.to.have.property('data');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13  Reject a number sent as text",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles/{{vehicleId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "vehicles", "{{vehicleId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"odometer\": \"26000\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(false);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).not.to.have.property('data');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14  Reject an unsupported fuel type",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles/{{vehicleId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "vehicles", "{{vehicleId}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"fuelType\": \"Steam\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(false);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).not.to.have.property('data');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15  Reject an ID supplied by the client",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/customers",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "customers"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Asha Rao\",\n    \"phone\": \"+919876543210\",\n    \"email\": \"asha.{{runId}}@example.com\",\n    \"customerId\": \"C777\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(false);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).not.to.have.property('data');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16  Verify failed edits never changed the reading",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles/{{vehicleId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "vehicles", "{{vehicleId}}"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const result = pm.response.json();",
+              "pm.test('Response format', () => {",
+              "    pm.expect(result.success).to.equal(true);",
+              "    pm.expect(result.message).to.be.a('string');",
+              "    pm.expect(result).to.have.property('data');",
+              "});",
+              "pm.test('Check returned data', () => {",
+              "pm.expect(result.data.odometer).to.equal(25100);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "vehicleId",
+      "value": ""
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "plate",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    },
+    {
+      "key": "serviceDate",
+      "value": ""
+    },
+    {
+      "key": "serviceRecordId",
+      "value": ""
+    },
+    {
+      "key": "secondRecordId",
+      "value": ""
+    },
+    {
+      "key": "invoiceId",
+      "value": ""
+    },
+    {
+      "key": "cancelId",
+      "value": ""
+    }
+  ]
+}
