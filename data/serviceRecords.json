@@ -1,0 +1,12 @@
+[
+  {
+    "serviceRecordId": "SR-a002ce99",
+    "bookingId": "B-001",
+    "workDescription": "Oil and filter change",
+    "partsCost": 1200,
+    "labourCost": 500,
+    "status": "Completed",
+    "createdAt": "2026-12-22T19:03:29.438Z",
+    "updatedAt": "2026-12-22T19:03:29.569Z"
+  }
+]

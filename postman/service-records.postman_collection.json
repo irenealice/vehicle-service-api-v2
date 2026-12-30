@@ -1,0 +1,207 @@
+{
+ "info": {
+  "name": "Member 3 - Service Records",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "Add record",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:3000/api/service-records",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"bookingId\": \"B-001\",\n  \"workDescription\": \"Oil and filter change\",\n  \"partsCost\": 1200,\n  \"labourCost\": 500\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 201', () => pm.response.to.have.status(201));",
+       "pm.collectionVariables.set('recordId', pm.response.json().data.serviceRecordId);"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Complete record",
+   "request": {
+    "method": "PATCH",
+    "url": "http://localhost:3000/api/service-records/{{recordId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"status\": \"Completed\"\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Records by booking",
+   "request": {
+    "method": "GET",
+    "url": "http://localhost:3000/api/service-records/booking/B-001",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Vehicle history",
+   "request": {
+    "method": "GET",
+    "url": "http://localhost:3000/api/service-records/vehicle/V-001",
+    "header": []
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 200', () => pm.response.to.have.status(200));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Negative cost",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:3000/api/service-records",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"bookingId\": \"B-001\",\n  \"workDescription\": \"Oil and filter change\",\n  \"partsCost\": -5,\n  \"labourCost\": 500\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 400', () => pm.response.to.have.status(400));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Unknown booking",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:3000/api/service-records",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"bookingId\": \"B-999\",\n  \"workDescription\": \"Oil and filter change\",\n  \"partsCost\": 1200,\n  \"labourCost\": 500\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 404', () => pm.response.to.have.status(404));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Cancelled booking",
+   "request": {
+    "method": "POST",
+    "url": "http://localhost:3000/api/service-records",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"bookingId\": \"B-002\",\n  \"workDescription\": \"Oil and filter change\",\n  \"partsCost\": 1200,\n  \"labourCost\": 500\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 409', () => pm.response.to.have.status(409));"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "Edit completed record",
+   "request": {
+    "method": "PATCH",
+    "url": "http://localhost:3000/api/service-records/{{recordId}}",
+    "header": [
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "body": {
+     "mode": "raw",
+     "raw": "{\n  \"partsCost\": 1\n}"
+    }
+   },
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "exec": [
+       "pm.test('status 409', () => pm.response.to.have.status(409));"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

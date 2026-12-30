@@ -1,0 +1,4 @@
+[
+  { "bookingId": "B-001", "vehicleId": "V-001", "serviceDate": "2026-11-10", "serviceType": "General Service", "status": "Booked" },
+  { "bookingId": "B-002", "vehicleId": "V-001", "serviceDate": "2026-11-20", "serviceType": "Brake Check", "status": "Cancelled" }
+]
